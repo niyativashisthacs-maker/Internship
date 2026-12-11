@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Viva Evaluation (60 Marks)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: clamp(10px, 2vw, 20px) clamp(8px, 2vw, 16px);
+      color: #202124;
+      overflow-x: hidden;
+    }
+
+    /* Login Card */
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      margin: clamp(20px, 6vh, 48px) auto;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: clamp(20px, 4vw, 28px) clamp(16px, 4vw, 24px);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .login-card h1 { font-size: clamp(18px, 2.5vw, 20px); font-weight: 500; margin: 0 0 6px 0; }
+    .login-card p { font-size: 13px; color: #5f6368; margin: 0 0 20px 0; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 500; color: #3c4043; margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #202124;
+      background: #fff;
+    }
+    .form-control:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #1a73e8; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1557b0; }
+    .btn-success { background: #188038; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #13652c; }
+    .btn-outline { background: #fff; border-color: #dadce0; color: #3c4043; }
+    .btn-outline:hover:not(:disabled) { background: #f1f3f4; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .w-100 { width: 100%; }
+
+    /* App Shell */
+    .container { max-width: 1320px; margin: 0 auto; display: none; }
+    .topbar {
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .topbar-title { font-size: 17px; font-weight: 500; }
+    .topbar-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Cards & Banners */
+    .card {
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 16px; font-weight: 500; margin: 0 0 12px 0; }
+
+    .meet-banner {
+      background: #e8f0fe;
+      border: 1px solid #aecbfa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .meet-banner.locked { background: #fef7e0; border-color: #fde293; }
+    .meet-banner.done { background: #e6f4ea; border-color: #ceead6; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-active { background: #e8f0fe; color: #1967d2; }
+    .badge-done { background: #e6f4ea; color: #137333; }
+    .badge-pending { background: #f1f3f4; color: #5f6368; }
+
+    .meta-sub { font-size: 11.5px; color: #5f6368; margin-top: 3px; line-height: 1.35; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid #e8eaed; text-align: left; vertical-align: middle; }
+    th { background: #f8f9fa; font-weight: 500; color: #3c4043; white-space: nowrap; }
+    tr.row-active { background: #f4f8fe; }
+    tr.row-done { background: #fafdfb; }
+
+    .marks-input {
+      width: 72px;
+      padding: 6px 8px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .feedback-input {
+      width: 100%;
+      min-width: 160px;
+      padding: 6px 8px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* Admin Queue Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #e8eaed;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #fff;
+    }
+    .queue-item.is-active { border-color: #1a73e8; background: #e8f0fe; }
+
+    /* Alerts & Toast */
+    .alert-error {
+      background: #fce8e6;
+      color: #c5221f;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #202124;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-card">
+    <h1>Project Viva Evaluation Portal</h1>
+    <p>60-Mark Viva-Voce &bull; Google Meet Queue System</p>
+
+    <div id="loginError" class="alert-error"></div>
+
+    <div class="form-group">
+      <label for="roleSelect">Select Role</label>
+      <select id="roleSelect" class="form-control" onchange="onRoleChange()">
+        <option value="STUDENT">Student</option>
+        <option value="MENTOR">External Examiner</option>
+        <option value="ADMIN">Admin / Coordinator</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="idGroup">
+      <label id="idLabel" for="idInput">Enrollment Number</label>
+      <input type="text" id="idInput" class="form-control" placeholder="e.g., 250160450017" onkeydown="if(event.key==='Enter') handleLogin()">
+    </div>
+
+    <div class="form-group" id="tokenGroup" style="display:none;">
+      <label for="tokenInput">Password / Access Token</label>
+      <input type="password" id="tokenInput" class="form-control" placeholder="Enter your token" onkeydown="if(event.key==='Enter') handleLogin()">
+    </div>
+
+    <button id="loginBtn" class="btn btn-primary w-100" onclick="handleLogin()">Sign In</button>
+  </div>
+
+  <!-- MAIN PORTAL VIEW -->
+  <div id="appView" class="container">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Project Viva Evaluation (60 Marks)</div>
+        <div class="topbar-sub" id="topbarSub">Signed in</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="refreshState()">Refresh</button>
+        <button id="pwdBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="openPasswordModal()">Change Password</button>
+        <button class="btn btn-outline btn-sm" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- STUDENT VIEW -->
+    <div id="studentSection" style="display:none;">
+      <div id="studentMeetBanner" class="meet-banner"></div>
+      <div class="card">
+        <h2 id="studentProjectTitle">Team Viva Details</h2>
+        <div id="studentProjectMeta" class="meta-sub" style="margin-bottom:12px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Enrollment No.</th>
+                <th>Student Name</th>
+                <th>External Examiner</th>
+                <th>Queue Pos</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENTOR / EXTERNAL EXAMINER VIEW -->
+    <div id="mentorSection" style="display:none;">
+      <div id="mentorMeetBanner" class="meet-banner"></div>
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Assigned Teams for Viva (Max 60 Marks)</h2>
+          <input type="text" id="mentorSearch" class="form-control" style="max-width:280px;" placeholder="Filter enrollment, name, project, tech..." oninput="renderMentorTable()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Queue</th>
+                <th>Enrollment No.</th>
+                <th>Student Name</th>
+                <th>Project Title &amp; Tech Stack</th>
+                <th>Guide / Ext. Mentor</th>
+                <th>Marks(40)</th>
+                <th>Marks(60)</th>
+                <th>Feedback</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mentorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="adminSection" style="display:none;">
+      <div class="grid-2" id="adminQueuesGrid"></div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">External Examiner Google Meet Rooms</h2>
+          <button class="btn btn-primary btn-sm" onclick="saveAdminMeetConfigs()">Save Meet Links</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Examiner</th>
+                <th>Email</th>
+                <th>Google Meet URL</th>
+                <th>Dial-in Phone</th>
+                <th>PIN</th>
+              </tr>
+            </thead>
+            <tbody id="adminMeetBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Master Evaluation Sheet (60 Marks)</h2>
+          <input type="text" id="adminSearch" class="form-control" style="max-width:280px;" placeholder="Search enrollment, student, examiner..." oninput="renderAdminMasterTable()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Enrollment No.</th>
+                <th>Student</th>
+                <th>Project Title</th>
+                <th>Ext. Examiner</th>
+                <th>Marks(40)</th>
+                <th>Marks(60)</th>
+                <th>Feedback</th>
+                <th>Status</th>
+                <th>Save</th>
+              </tr>
+            </thead>
+            <tbody id="adminMasterBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD MODAL -->
+  <div id="passwordModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin:0 0 12px 0; font-size:16px;">Change Password</h2>
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="curPwdInput" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>New Password (min 4 chars)</label>
+        <input type="password" id="newPwdInput" class="form-control">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitPasswordChange()">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // Your deployed Google Apps Script Web App API Endpoint
+    const API_URL = "https://script.google.com/macros/s/AKfycby3toz2n8dCfwCopy3qASLzVsAjUiMMZ7hBsfRVQniYxBU4Vvydw93Q1qbwhVZOJ_YL/exec";
+
+    let STATE = {
+      role: "",
+      id: "",
+      token: "",
+      sessionId: "",
+      data: null,
+      pollTimer: null
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const r = (urlParams.get("role") || "").trim().toUpperCase();
+      const i = (urlParams.get("id") || "").trim();
+      const t = (urlParams.get("token") || "").trim();
+
+      if (r && ["STUDENT", "MENTOR", "ADMIN"].includes(r)) {
+        document.getElementById("roleSelect").value = r;
+        onRoleChange();
+        if (i) document.getElementById("idInput").value = i;
+        if (t) document.getElementById("tokenInput").value = t;
+        if ((r === "STUDENT" && i) || (r === "MENTOR" && i && t) || (r === "ADMIN" && t)) {
+          handleLogin();
+        }
+      }
+    });
+
+    function onRoleChange() {
+      const role = document.getElementById("roleSelect").value;
+      const idGroup = document.getElementById("idGroup");
+      const tokenGroup = document.getElementById("tokenGroup");
+      const idLabel = document.getElementById("idLabel");
+      const idInput = document.getElementById("idInput");
+
+      if (role === "STUDENT") {
+        idGroup.style.display = "block";
+        tokenGroup.style.display = "none";
+        idLabel.textContent = "Enrollment Number";
+        idInput.placeholder = "e.g., 250160450017";
+      } else if (role === "MENTOR") {
+        idGroup.style.display = "block";
+        tokenGroup.style.display = "block";
+        idLabel.textContent = "Examiner Email or Name";
+        idInput.placeholder = "e.g., savankoladiya78@gmail.com";
+      } else {
+        idGroup.style.display = "none";
+        tokenGroup.style.display = "block";
+      }
+    }
+
+    async function callBackend(payload) {
+      // If hosted inside Apps Script directly, use google.script.run; otherwise use fetch() for GitHub Pages
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(new Error(err.message || String(err))))
+            .runPortal(payload);
+        });
+      }
+
+      // Use text/plain to avoid CORS preflight OPTIONS request on Apps Script Web App
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server returned HTTP ${response.status}`);
+      }
+
+      const json = await response.json();
+      if (!json.ok) {
+        throw new Error(json.error || "Unknown server error.");
+      }
+      return json;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    async function handleLogin() {
+      const role = document.getElementById("roleSelect").value;
+      const id = document.getElementById("idInput").value.trim();
+      const token = document.getElementById("tokenInput").value.trim();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const res = await callBackend({ action: "login", role, id, token });
+        STATE.role = role;
+        STATE.id = id;
+        STATE.token = token;
+        STATE.sessionId = res.sessionId;
+        STATE.data = res;
+
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("appView").style.display = "block";
+        renderDashboard();
+        startAutoPoll();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    }
+
+    async function refreshState(silent = false) {
+      if (!STATE.sessionId) return;
+      try {
+        const res = await callBackend({
+          action: "fetch",
+          role: STATE.role,
+          id: STATE.id,
+          token: STATE.token,
+          sessionId: STATE.sessionId
+        });
+        STATE.data = res;
+        renderDashboard();
+        if (!silent) showToast("Synced with Google Sheet");
+      } catch (err) {
+        if (err.message.includes("SESSION_EXPIRED")) {
+          stopAutoPoll();
+          alert(err.message);
+          location.reload();
+        } else if (!silent) {
+          showToast(err.message);
+        }
+      }
+    }
+
+    function startAutoPoll() {
+      stopAutoPoll();
+      if (STATE.role === "STUDENT") {
+        STATE.pollTimer = setInterval(() => refreshState(true), 15000);
+      }
+    }
+
+    function stopAutoPoll() {
+      if (STATE.pollTimer) clearInterval(STATE.pollTimer);
+    }
+
+    async function handleLogout() {
+      stopAutoPoll();
+      try {
+        await callBackend({
+          action: "logout",
+          role: STATE.role,
+          id: STATE.id,
+          sessionId: STATE.sessionId
+        });
+      } catch (e) {}
+      STATE = { role: "", id: "", token: "", sessionId: "", data: null, pollTimer: null };
+      document.getElementById("appView").style.display = "none";
+      document.getElementById("loginView").style.display = "block";
+    }
+
+    function renderDashboard() {
+      const d = STATE.data;
+      document.getElementById("topbarSub").textContent = `${d.displayName} • Role: ${d.role === "MENTOR" ? "EXTERNAL EXAMINER" : d.role}`;
+      document.getElementById("pwdBtn").style.display = (d.role === "MENTOR" || d.role === "ADMIN") ? "inline-flex" : "none";
+
+      document.getElementById("studentSection").style.display = d.role === "STUDENT" ? "block" : "none";
+      document.getElementById("mentorSection").style.display  = d.role === "MENTOR"  ? "block" : "none";
+      document.getElementById("adminSection").style.display   = d.role === "ADMIN"   ? "block" : "none";
+
+      if (d.role === "STUDENT") renderStudentView();
+      if (d.role === "MENTOR")  renderMentorView();
+      if (d.role === "ADMIN")   renderAdminView();
+    }
+
+    /* ================= STUDENT RENDER ================= */
+    function renderStudentView() {
+      const d = STATE.data;
+      const banner = document.getElementById("studentMeetBanner");
+      const firstRec = d.records[0] || {};
+
+      if (d.teamAllDone) {
+        banner.className = "meet-banner done";
+        banner.innerHTML = `
+          <div>
+            <strong>Viva Completed</strong><br>
+            <span style="font-size:13px;">Your viva evaluation has been marked as Done by ${esc(firstRec.evaluator || "your examiner")}.</span>
+          </div>
+        `;
+      } else if (d.isTeamActive && d.meetAccess && d.meetAccess.allowed) {
+        banner.className = "meet-banner";
+        banner.innerHTML = `
+          <div>
+            <strong style="color:#1967d2; font-size:15px;">It is Your Turn Now! Join Google Meet</strong><br>
+            <span style="font-size:13px;">Examiner: <strong>${esc(firstRec.evaluator)}</strong>
+              ${d.meetAccess.meetPhone ? ` &bull; Dial-in: ${esc(d.meetAccess.meetPhone)} (PIN: ${esc(d.meetAccess.meetPin)})` : ""}
+            </span>
+          </div>
+          <a href="${esc(d.meetAccess.meetUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Join Google Meet</a>
+        `;
+      } else {
+        banner.className = "meet-banner locked";
+        const aheadText = d.waitingAheadCount === 0
+          ? "You are next in line! Stay ready — the Google Meet link will appear here automatically."
+          : `Teams ahead of you under ${esc(firstRec.evaluator)}: <strong>${d.waitingAheadCount}</strong>. Auto-checking every 15s.`;
+        banner.innerHTML = `
+          <div>
+            <strong>Waiting Room — Google Meet Link Locked</strong><br>
+            <span style="font-size:13px;">${aheadText}</span>
+          </div>
+          <span class="badge badge-pending">Auto-checking every 15s</span>
+        `;
+      }
+
+      document.getElementById("studentProjectTitle").textContent = firstRec.project || "Team Viva Details";
+      document.getElementById("studentProjectMeta").innerHTML = firstRec.repo
+        ? `<strong>Technology Stack:</strong> ${esc(firstRec.repo)}`
+        : "";
+
+      const tbody = document.getElementById("studentTableBody");
+      tbody.innerHTML = d.records.map(r => `
+        <tr class="${r.isUpNext ? 'row-active' : ''}">
+          <td><strong>${esc(r.rollNo)}</strong></td>
+          <td>${esc(r.name)}</td>
+          <td>${esc(r.evaluator)}</td>
+          <td>#${r.queuePos}</td>
+          <td>
+            ${r.vivaStatus === "Done"
+              ? `<span class="badge badge-done">Done</span>`
+              : r.isUpNext
+                ? `<span class="badge badge-active">In Progress</span>`
+                : `<span class="badge badge-pending">Pending</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    /* ================= MENTOR / EXTERNAL EXAMINER RENDER ================= */
+    function renderMentorView() {
+      const d = STATE.data;
+      const banner = document.getElementById("mentorMeetBanner");
+      banner.className = "meet-banner";
+      banner.innerHTML = `
+        <div>
+          <strong>Your Viva Room:</strong>
+          ${d.meetInfo.meetUrl
+            ? `<a href="${esc(d.meetInfo.meetUrl)}" target="_blank" rel="noopener">${esc(d.meetInfo.meetUrl)}</a>`
+            : "Not configured"}
+          ${d.meetInfo.meetPhone ? `<span style="font-size:12px; color:#3c4043;"> &bull; Dial-in: ${esc(d.meetInfo.meetPhone)} (PIN: ${esc(d.meetInfo.meetPin)})</span>` : ""}
+          <br>
+          <span style="font-size:13px;">Active Team in Meet: <strong>${esc(d.activeProject || "None currently called")}</strong></span>
+        </div>
+        ${d.meetInfo.meetUrl ? `<a href="${esc(d.meetInfo.meetUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Open Google Meet</a>` : ""}
+      `;
+      renderMentorTable();
+    }
+
+    function renderMentorTable() {
+      const d = STATE.data;
+      const q = (document.getElementById("mentorSearch").value || "").toLowerCase();
+      const rows = d.records.filter(r =>
+        r.rollNo.toLowerCase().includes(q) ||
+        r.name.toLowerCase().includes(q) ||
+        r.project.toLowerCase().includes(q) ||
+        (r.techStack || "").toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById("mentorTableBody");
+      tbody.innerHTML = rows.map(r => `
+        <tr class="${r.isUpNext ? 'row-active' : (r.vivaStatus === 'Done' ? 'row-done' : '')}">
+          <td>#${r.queuePos}</td>
+          <td><strong>${esc(r.rollNo)}</strong></td>
+          <td>${esc(r.name)}</td>
+          <td style="max-width:260px;">
+            <strong>${esc(r.project)}</strong>
+            ${r.techStack ? `<div class="meta-sub">${esc(r.techStack)}</div>` : ""}
+          </td>
+          <td>
+            <div class="meta-sub">
+              <strong>Guide:</strong> ${esc(r.facultyGuide || "-")}<br>
+              <strong>Mentor:</strong> ${esc(r.externalMentor || "-")}
+            </div>
+          </td>
+          <td>${r.marks40 !== "" ? esc(r.marks40) : "-"}</td>
+          <td>
+            <input type="number" min="0" max="60" step="0.5" id="m_marks_${r.rowNumber}" class="marks-input" value="${r.marks}" placeholder="0-60">
+          </td>
+          <td>
+            <input type="text" id="m_fb_${r.rowNumber}" class="feedback-input" value="${esc(r.feedback)}" placeholder="Viva remarks...">
+          </td>
+          <td>
+            <select id="m_status_${r.rowNumber}" class="form-control" style="padding:5px 8px; font-size:12px; width:100px;">
+              <option value="Pending" ${r.vivaStatus === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Done" ${r.vivaStatus === "Done" ? "selected" : ""}>Done</option>
+            </select>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-primary btn-sm" onclick="saveRow(${r.rowNumber}, false)">Save</button>
+            ${r.vivaStatus !== "Done"
+              ? `<button class="btn btn-success btn-sm" title="Mark entire team done & unlock next" onclick="completeProject('${escJs(d.displayName)}', '${escJs(r.project)}')">Done &amp; Next</button>`
+              : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function saveRow(rowNumber, isAdmin) {
+      const prefix = isAdmin ? "a" : "m";
+      const marksVal = document.getElementById(`${prefix}_marks_${rowNumber}`).value.trim();
+      const fbVal = document.getElementById(`${prefix}_fb_${rowNumber}`).value.trim();
+      const statusVal = document.getElementById(`${prefix}_status_${rowNumber}`).value;
+      const evalEl = document.getElementById(`a_eval_${rowNumber}`);
+      const newEvaluator = evalEl ? evalEl.value : "";
+
+      if (marksVal !== "" && (isNaN(marksVal) || Number(marksVal) < 0 || Number(marksVal) > 60)) {
+        alert("Viva marks must be between 0 and 60.");
+        return;
+      }
+
+      try {
+        const res = await callBackend({
+          action: "saveRow",
+          role: STATE.role,
+          id: STATE.id,
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          rowNumber: rowNumber,
+          marks: marksVal,
+          feedback: fbVal,
+          vivaStatus: statusVal,
+          newEvaluator: newEvaluator
+        });
+        STATE.data = res;
+        renderDashboard();
+        showToast("Marks saved to Google Sheet");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function completeProject(mentorName, projectName) {
+      if (!confirm(`Mark "${projectName}" as Done and automatically notify & unlock the next team in queue?`)) return;
+      try {
+        const res = await callBackend({
+          action: "completeTeam",
+          role: STATE.role,
+          id: STATE.id,
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          mentorName: mentorName,
+          projectName: projectName
+        });
+        STATE.data = res;
+        renderDashboard();
+        showToast("Marked Done & advanced queue");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    /* ================= ADMIN RENDER ================= */
+    function renderAdminView() {
+      const d = STATE.data;
+      const grid = document.getElementById("adminQueuesGrid");
+      const mentors = Object.keys(d.mentorConfigs);
+
+      grid.innerHTML = mentors.map(mName => {
+        const qObj = d.queues[mName] || { order: [], activeProject: "" };
+        const itemsHtml = qObj.order.map((proj, idx) => {
+          const isAct = qObj.activeProject === proj;
+          const allDone = d.records.filter(r => r.evaluator === mName && r.project === proj).every(r => r.vivaStatus === "Done");
+          return `
+            <div class="queue-item ${isAct ? 'is-active' : ''}">
+              <div style="font-size:13px; overflow:hidden; text-overflow:ellipsis;">
+                <strong>#${idx + 1}</strong> ${esc(proj)}
+                ${allDone ? `<span class="badge badge-done">Done</span>` : (isAct ? `<span class="badge badge-active">In Meet</span>` : "")}
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button class="btn btn-outline btn-sm" onclick="adminQueueAction('adminMove', '${escJs(mName)}', '${escJs(proj)}', 'UP')">↑</button>
+                <button class="btn btn-outline btn-sm" onclick="adminQueueAction('adminMove', '${escJs(mName)}', '${escJs(proj)}', 'DOWN')">↓</button>
+                ${!allDone ? `<button class="btn btn-primary btn-sm" onclick="adminQueueAction('adminCall', '${escJs(mName)}', '${escJs(proj)}')">Call</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h2 style="margin:0;">${esc(mName)}</h2>
+              ${qObj.activeProject ? `<button class="btn btn-outline btn-sm" onclick="adminQueueAction('adminClear', '${escJs(mName)}', '')">Clear Active</button>` : ""}
+            </div>
+            ${itemsHtml || `<p style="font-size:13px; color:#5f6368;">No teams assigned.</p>`}
+          </div>
+        `;
+      }).join("");
+
+      const meetBody = document.getElementById("adminMeetBody");
+      meetBody.innerHTML = mentors.map(mName => {
+        const cfg = d.mentorConfigs[mName];
+        return `
+          <tr>
+            <td><strong>${esc(mName)}</strong></td>
+            <td>${esc(cfg.email)}</td>
+            <td><input type="text" class="form-control" id="cfg_url_${esc(mName)}" value="${esc(cfg.meetUrl)}"></td>
+            <td><input type="text" class="form-control" id="cfg_ph_${esc(mName)}" value="${esc(cfg.meetPhone)}"></td>
+            <td><input type="text" class="form-control" id="cfg_pin_${esc(mName)}" value="${esc(cfg.meetPin)}"></td>
+          </tr>
+        `;
+      }).join("");
+
+      renderAdminMasterTable();
+    }
+
+    function renderAdminMasterTable() {
+      const d = STATE.data;
+      const q = (document.getElementById("adminSearch").value || "").toLowerCase();
+      const mentors = Object.keys(d.mentorConfigs);
+
+      const rows = d.records.filter(r =>
+        r.rollNo.toLowerCase().includes(q) ||
+        r.name.toLowerCase().includes(q) ||
+        r.evaluator.toLowerCase().includes(q) ||
+        r.project.toLowerCase().includes(q)
+      );
+
+      document.getElementById("adminMasterBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${esc(r.rollNo)}</strong></td>
+          <td>${esc(r.name)}</td>
+          <td style="max-width:240px;">${esc(r.project)}</td>
+          <td>
+            <select id="a_eval_${r.rowNumber}" class="form-control" style="padding:5px 8px; font-size:12px;">
+              ${mentors.map(m => `<option value="${esc(m)}" ${m === r.evaluator ? "selected" : ""}>${esc(m)}</option>`).join("")}
+            </select>
+          </td>
+          <td>${r.marks40 !== "" ? esc(r.marks40) : "-"}</td>
+          <td><input type="number" min="0" max="60" step="0.5" id="a_marks_${r.rowNumber}" class="marks-input" value="${r.marks}"></td>
+          <td><input type="text" id="a_fb_${r.rowNumber}" class="feedback-input" value="${esc(r.feedback)}"></td>
+          <td>
+            <select id="a_status_${r.rowNumber}" class="form-control" style="padding:5px 8px; font-size:12px;">
+              <option value="Pending" ${r.vivaStatus === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Done" ${r.vivaStatus === "Done" ? "selected" : ""}>Done</option>
+            </select>
+          </td>
+          <td><button class="btn btn-primary btn-sm" onclick="saveRow(${r.rowNumber}, true)">Save</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function adminQueueAction(action, mentorName, projectName, direction = "") {
+      try {
+        const res = await callBackend({
+          action,
+          role: "ADMIN",
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          mentorName,
+          projectName,
+          direction
+        });
+        STATE.data = res;
+        renderDashboard();
+        showToast(action === "adminCall" ? `Unlocked Meet & emailed ${projectName}` : "Queue updated");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function saveAdminMeetConfigs() {
+      const payload = {};
+      for (const mName of Object.keys(STATE.data.mentorConfigs)) {
+        payload[mName] = {
+          meetUrl: document.getElementById(`cfg_url_${mName}`).value,
+          meetPhone: document.getElementById(`cfg_ph_${mName}`).value,
+          meetPin: document.getElementById(`cfg_pin_${mName}`).value
+        };
+      }
+      try {
+        const res = await callBackend({
+          action: "saveMeetConfigs",
+          role: "ADMIN",
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          payload
+        });
+        STATE.data = res;
+        renderDashboard();
+        showToast("Google Meet links updated");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    /* ================= PASSWORD MODAL ================= */
+    function openPasswordModal() {
+      document.getElementById("curPwdInput").value = "";
+      document.getElementById("newPwdInput").value = "";
+      document.getElementById("passwordModal").style.display = "flex";
+    }
+    function closePasswordModal() {
+      document.getElementById("passwordModal").style.display = "none";
+    }
+    async function submitPasswordChange() {
+      const currentPassword = document.getElementById("curPwdInput").value;
+      const newPassword = document.getElementById("newPwdInput").value;
+      try {
+        await callBackend({
+          action: "changePassword",
+          role: STATE.role,
+          id: STATE.id,
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          currentPassword,
+          newPassword
+        });
+        STATE.token = newPassword.trim();
+        closePasswordModal();
+        showToast("Password updated successfully");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function esc(str) {
+      return (str == null ? "" : String(str))
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function escJs(str) {
+      return (str == null ? "" : String(str)).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
