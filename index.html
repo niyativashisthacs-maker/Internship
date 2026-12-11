@@ -42,6 +42,32 @@
     }
     .form-control:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
 
+    /* Password Show/Hide Wrapper */
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap .form-control {
+      padding-right: 58px;
+    }
+    .toggle-pwd-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #1a73e8;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      user-select: none;
+    }
+    .toggle-pwd-btn:hover {
+      background: #e8f0fe;
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex;
@@ -62,13 +88,15 @@
     .btn-primary:hover:not(:disabled) { background: #1557b0; }
     .btn-success { background: #188038; color: #fff; }
     .btn-success:hover:not(:disabled) { background: #13652c; }
+    .btn-warning { background: #e37400; color: #fff; }
+    .btn-warning:hover:not(:disabled) { background: #b05a00; }
     .btn-outline { background: #fff; border-color: #dadce0; color: #3c4043; }
     .btn-outline:hover:not(:disabled) { background: #f1f3f4; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .w-100 { width: 100%; }
 
     /* App Shell */
-    .container { max-width: 1320px; margin: 0 auto; display: none; }
+    .container { max-width: 1360px; margin: 0 auto; display: none; }
     .topbar {
       background: #fff;
       border: 1px solid #dadce0;
@@ -108,6 +136,7 @@
       gap: 12px;
     }
     .meet-banner.locked { background: #fef7e0; border-color: #fde293; }
+    .meet-banner.ready-soon { background: #fff3e0; border-color: #f9ab00; }
     .meet-banner.done { background: #e6f4ea; border-color: #ceead6; }
 
     /* Badges */
@@ -119,6 +148,7 @@
       font-weight: 500;
     }
     .badge-active { background: #e8f0fe; color: #1967d2; }
+    .badge-ready { background: #fef3c7; color: #b45309; }
     .badge-done { background: #e6f4ea; color: #137333; }
     .badge-pending { background: #f1f3f4; color: #5f6368; }
 
@@ -130,6 +160,7 @@
     th, td { padding: 10px 10px; border-bottom: 1px solid #e8eaed; text-align: left; vertical-align: middle; }
     th { background: #f8f9fa; font-weight: 500; color: #3c4043; white-space: nowrap; }
     tr.row-active { background: #f4f8fe; }
+    tr.row-ready { background: #fffbf0; }
     tr.row-done { background: #fafdfb; }
 
     .marks-input {
@@ -152,7 +183,7 @@
     /* Admin Queue Grid */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 16px;
       margin-bottom: 16px;
     }
@@ -168,6 +199,7 @@
       background: #fff;
     }
     .queue-item.is-active { border-color: #1a73e8; background: #e8f0fe; }
+    .queue-item.is-ready { border-color: #f9ab00; background: #fffbf0; }
 
     /* Alerts & Toast */
     .alert-error {
@@ -238,7 +270,10 @@
 
     <div class="form-group" id="tokenGroup" style="display:none;">
       <label for="tokenInput">Password / Access Token</label>
-      <input type="password" id="tokenInput" class="form-control" placeholder="Enter your token" onkeydown="if(event.key==='Enter') handleLogin()">
+      <div class="password-wrap">
+        <input type="password" id="tokenInput" class="form-control" placeholder="Enter your token" onkeydown="if(event.key==='Enter') handleLogin()">
+        <button type="button" id="toggleLoginPwd" class="toggle-pwd-btn" aria-label="Show password" onclick="togglePassword('tokenInput', this)">Show</button>
+      </div>
     </div>
 
     <button id="loginBtn" class="btn btn-primary w-100" onclick="handleLogin()">Sign In</button>
@@ -368,12 +403,18 @@
     <div class="modal">
       <h2 style="margin:0 0 12px 0; font-size:16px;">Change Password</h2>
       <div class="form-group">
-        <label>Current Password</label>
-        <input type="password" id="curPwdInput" class="form-control">
+        <label for="curPwdInput">Current Password</label>
+        <div class="password-wrap">
+          <input type="password" id="curPwdInput" class="form-control">
+          <button type="button" id="toggleCurPwd" class="toggle-pwd-btn" aria-label="Show current password" onclick="togglePassword('curPwdInput', this)">Show</button>
+        </div>
       </div>
       <div class="form-group">
-        <label>New Password (min 4 chars)</label>
-        <input type="password" id="newPwdInput" class="form-control">
+        <label for="newPwdInput">New Password (min 4 chars)</label>
+        <div class="password-wrap">
+          <input type="password" id="newPwdInput" class="form-control">
+          <button type="button" id="toggleNewPwd" class="toggle-pwd-btn" aria-label="Show new password" onclick="togglePassword('newPwdInput', this)">Show</button>
+        </div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
@@ -385,7 +426,7 @@
   <div id="toast"></div>
 
   <script>
-    // Your deployed Google Apps Script Web App API Endpoint
+    // Deployed Google Apps Script Web App API Endpoint
     const API_URL = "https://script.google.com/macros/s/AKfycby3toz2n8dCfwCopy3qASLzVsAjUiMMZ7hBsfRVQniYxBU4Vvydw93Q1qbwhVZOJ_YL/exec";
 
     let STATE = {
@@ -394,8 +435,48 @@
       token: "",
       sessionId: "",
       data: null,
-      pollTimer: null
+      pollTimer: null,
+      wasActivePreviously: false,
+      autoOpenMeet: true
     };
+
+    function playTurnChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Hide" : "Show";
+      btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    }
+
+    function resetPasswordFieldState(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (input) input.type = "password";
+      if (btn) {
+        btn.textContent = "Show";
+        btn.setAttribute("aria-label", "Show password");
+      }
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const urlParams = new URLSearchParams(window.location.search);
@@ -430,7 +511,7 @@
         idGroup.style.display = "block";
         tokenGroup.style.display = "block";
         idLabel.textContent = "Examiner Email or Name";
-        idInput.placeholder = "e.g., MentorMail@gmail.com";
+        idInput.placeholder = "e.g., savankoladiya78@gmail.com";
       } else {
         idGroup.style.display = "none";
         tokenGroup.style.display = "block";
@@ -438,7 +519,6 @@
     }
 
     async function callBackend(payload) {
-      // If hosted inside Apps Script directly, use google.script.run; otherwise use fetch() for GitHub Pages
       if (typeof google !== "undefined" && google.script && google.script.run) {
         return new Promise((resolve, reject) => {
           google.script.run
@@ -448,9 +528,9 @@
         });
       }
 
-      // Use text/plain to avoid CORS preflight OPTIONS request on Apps Script Web App
       const response = await fetch(API_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -471,7 +551,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
     async function handleLogin() {
@@ -492,7 +572,9 @@
         STATE.token = token;
         STATE.sessionId = res.sessionId;
         STATE.data = res;
+        STATE.wasActivePreviously = Boolean(res.isTeamActive);
 
+        resetPasswordFieldState("tokenInput", "toggleLoginPwd");
         document.getElementById("loginView").style.display = "none";
         document.getElementById("appView").style.display = "block";
         renderDashboard();
@@ -517,7 +599,20 @@
           sessionId: STATE.sessionId
         });
         STATE.data = res;
+
+        if (STATE.role === "STUDENT" && res.isTeamActive && !STATE.wasActivePreviously) {
+          STATE.wasActivePreviously = true;
+          playTurnChime();
+          showToast("Your viva turn has started! Opening Google Meet...");
+          if (STATE.autoOpenMeet && res.meetAccess && res.meetAccess.meetUrl) {
+            window.open(res.meetAccess.meetUrl, "_blank", "noopener");
+          }
+        } else if (STATE.role === "STUDENT") {
+          STATE.wasActivePreviously = Boolean(res.isTeamActive);
+        }
+
         renderDashboard();
+        startAutoPoll();
         if (!silent) showToast("Synced with Google Sheet");
       } catch (err) {
         if (err.message.includes("SESSION_EXPIRED")) {
@@ -532,8 +627,9 @@
 
     function startAutoPoll() {
       stopAutoPoll();
-      if (STATE.role === "STUDENT") {
-        STATE.pollTimer = setInterval(() => refreshState(true), 15000);
+      if (STATE.role === "STUDENT" && STATE.data && !STATE.data.teamAllDone && !STATE.data.isTeamActive) {
+        const intervalMs = (STATE.data.isTeamReadySoon || STATE.data.waitingAheadCount === 0) ? 3000 : 5000;
+        STATE.pollTimer = setInterval(() => refreshState(true), intervalMs);
       }
     }
 
@@ -551,7 +647,8 @@
           sessionId: STATE.sessionId
         });
       } catch (e) {}
-      STATE = { role: "", id: "", token: "", sessionId: "", data: null, pollTimer: null };
+      STATE = { role: "", id: "", token: "", sessionId: "", data: null, pollTimer: null, wasActivePreviously: false, autoOpenMeet: true };
+      resetPasswordFieldState("tokenInput", "toggleLoginPwd");
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "block";
     }
@@ -588,24 +685,47 @@
         banner.className = "meet-banner";
         banner.innerHTML = `
           <div>
-            <strong style="color:#1967d2; font-size:15px;">It is Your Turn Now! Join Google Meet</strong><br>
+            <strong style="color:#1967d2; font-size:15px;">It is Your Turn Now! Join Google Meet Immediately</strong><br>
             <span style="font-size:13px;">Examiner: <strong>${esc(firstRec.evaluator)}</strong>
               ${d.meetAccess.meetPhone ? ` &bull; Dial-in: ${esc(d.meetAccess.meetPhone)} (PIN: ${esc(d.meetAccess.meetPin)})` : ""}
             </span>
           </div>
           <a href="${esc(d.meetAccess.meetUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Join Google Meet</a>
         `;
+      } else if (d.isTeamReadySoon) {
+        banner.className = "meet-banner ready-soon";
+        banner.innerHTML = `
+          <div>
+            <strong style="color:#b45309; font-size:15px;">Get Ready — Your Viva Starts in ~5 Minutes!</strong><br>
+            <span style="font-size:13px;">
+              <strong>${esc(firstRec.evaluator)}</strong> alerted your team. Keep this tab open — the Google Meet link will unlock automatically the instant the current group finishes.
+            </span>
+            <div style="margin-top:6px;">
+              <label style="font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                <input type="checkbox" ${STATE.autoOpenMeet ? "checked" : ""} onchange="STATE.autoOpenMeet = this.checked">
+                Auto-open Google Meet tab immediately when my turn starts
+              </label>
+            </div>
+          </div>
+          <span class="badge badge-ready">Standby (Checking every 3s)</span>
+        `;
       } else {
         banner.className = "meet-banner locked";
         const aheadText = d.waitingAheadCount === 0
-          ? "You are next in line! Stay ready — the Google Meet link will appear here automatically."
-          : `Teams ahead of you under ${esc(firstRec.evaluator)}: <strong>${d.waitingAheadCount}</strong>. Auto-checking every 15s.`;
+          ? "You are next in line! Keep this page open — you will enter automatically as soon as the current group ends."
+          : `Teams ahead of you under ${esc(firstRec.evaluator)}: <strong>${d.waitingAheadCount}</strong>. Auto-checking every 5s.`;
         banner.innerHTML = `
           <div>
             <strong>Waiting Room — Google Meet Link Locked</strong><br>
             <span style="font-size:13px;">${aheadText}</span>
+            <div style="margin-top:6px;">
+              <label style="font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                <input type="checkbox" ${STATE.autoOpenMeet ? "checked" : ""} onchange="STATE.autoOpenMeet = this.checked">
+                Auto-open Google Meet tab immediately when my turn starts
+              </label>
+            </div>
           </div>
-          <span class="badge badge-pending">Auto-checking every 15s</span>
+          <span class="badge badge-pending">Auto-checking</span>
         `;
       }
 
@@ -616,7 +736,7 @@
 
       const tbody = document.getElementById("studentTableBody");
       tbody.innerHTML = d.records.map(r => `
-        <tr class="${r.isUpNext ? 'row-active' : ''}">
+        <tr class="${r.isUpNext ? 'row-active' : (r.isReadySoon ? 'row-ready' : '')}">
           <td><strong>${esc(r.rollNo)}</strong></td>
           <td>${esc(r.name)}</td>
           <td>${esc(r.evaluator)}</td>
@@ -626,7 +746,9 @@
               ? `<span class="badge badge-done">Done</span>`
               : r.isUpNext
                 ? `<span class="badge badge-active">In Progress</span>`
-                : `<span class="badge badge-pending">Pending</span>`}
+                : r.isReadySoon
+                  ? `<span class="badge badge-ready">Get Ready (5 Min)</span>`
+                  : `<span class="badge badge-pending">Pending</span>`}
           </td>
         </tr>
       `).join("");
@@ -637,6 +759,17 @@
       const d = STATE.data;
       const banner = document.getElementById("mentorMeetBanner");
       banner.className = "meet-banner";
+
+      const readyBannerInfo = d.readyProject
+        ? `<span class="badge badge-ready" style="margin-left:8px;">5-Min Standby: ${esc(d.readyProject)}</span>`
+        : "";
+
+      const quickNotifyBtn = d.nextPendingProject
+        ? `<button class="btn btn-warning" title="Alert next team 5 minutes before ending current viva" onclick="triggerReadyAlert('${escJs(d.displayName)}', '${escJs(d.nextPendingProject)}')">
+            ${d.readyProject === d.nextPendingProject ? "Re-send 5-Min Alert: " : "Notify Next Team (5 Min): "}${esc(d.nextPendingProject)}
+           </button>`
+        : "";
+
       banner.innerHTML = `
         <div>
           <strong>Your Viva Room:</strong>
@@ -645,9 +778,12 @@
             : "Not configured"}
           ${d.meetInfo.meetPhone ? `<span style="font-size:12px; color:#3c4043;"> &bull; Dial-in: ${esc(d.meetInfo.meetPhone)} (PIN: ${esc(d.meetInfo.meetPin)})</span>` : ""}
           <br>
-          <span style="font-size:13px;">Active Team in Meet: <strong>${esc(d.activeProject || "None currently called")}</strong></span>
+          <span style="font-size:13px;">Active Team in Meet: <strong>${esc(d.activeProject || "None currently called")}</strong>${readyBannerInfo}</span>
         </div>
-        ${d.meetInfo.meetUrl ? `<a href="${esc(d.meetInfo.meetUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Open Google Meet</a>` : ""}
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          ${quickNotifyBtn}
+          ${d.meetInfo.meetUrl ? `<a href="${esc(d.meetInfo.meetUrl)}" target="_blank" rel="noopener" class="btn btn-primary">Open Google Meet</a>` : ""}
+        </div>
       `;
       renderMentorTable();
     }
@@ -663,13 +799,17 @@
       );
 
       const tbody = document.getElementById("mentorTableBody");
-      tbody.innerHTML = rows.map(r => `
-        <tr class="${r.isUpNext ? 'row-active' : (r.vivaStatus === 'Done' ? 'row-done' : '')}">
+      tbody.innerHTML = rows.map(r => {
+        const isCurrentActive = d.activeProject === r.project && r.vivaStatus !== "Done";
+        const isStandby = r.isReadySoon;
+        return `
+        <tr class="${r.isUpNext ? 'row-active' : (isStandby ? 'row-ready' : (r.vivaStatus === 'Done' ? 'row-done' : ''))}">
           <td>#${r.queuePos}</td>
           <td><strong>${esc(r.rollNo)}</strong></td>
           <td>${esc(r.name)}</td>
           <td style="max-width:260px;">
             <strong>${esc(r.project)}</strong>
+            ${isStandby ? `<div><span class="badge badge-ready">5-Min Alert Sent</span></div>` : ""}
             ${r.techStack ? `<div class="meta-sub">${esc(r.techStack)}</div>` : ""}
           </td>
           <td>
@@ -693,12 +833,35 @@
           </td>
           <td style="white-space:nowrap;">
             <button class="btn btn-primary btn-sm" onclick="saveRow(${r.rowNumber}, false)">Save</button>
+            ${r.vivaStatus !== "Done" && !isCurrentActive
+              ? `<button class="btn btn-warning btn-sm" title="Send 5-minute readiness alert to this team" onclick="triggerReadyAlert('${escJs(d.displayName)}', '${escJs(r.project)}')">Notify 5 Min</button>`
+              : ""}
             ${r.vivaStatus !== "Done"
-              ? `<button class="btn btn-success btn-sm" title="Mark entire team done & unlock next" onclick="completeProject('${escJs(d.displayName)}', '${escJs(r.project)}')">Done &amp; Next</button>`
+              ? `<button class="btn btn-success btn-sm" title="Mark entire team done & automatically unlock next group" onclick="completeProject('${escJs(d.displayName)}', '${escJs(r.project)}')">Done &amp; Next</button>`
               : ""}
           </td>
         </tr>
-      `).join("");
+      `}).join("");
+    }
+
+    async function triggerReadyAlert(mentorName, projectName) {
+      if (!confirm(`Send a 5-minute "Get Ready" alert (portal banner + email) to "${projectName}"?`)) return;
+      try {
+        const res = await callBackend({
+          action: "notifyReady",
+          role: STATE.role,
+          id: STATE.id,
+          token: STATE.token,
+          sessionId: STATE.sessionId,
+          mentorName: mentorName,
+          projectName: projectName
+        });
+        STATE.data = res;
+        renderDashboard();
+        showToast(`5-minute readiness alert sent to ${projectName}`);
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     async function saveRow(rowNumber, isAdmin) {
@@ -736,7 +899,7 @@
     }
 
     async function completeProject(mentorName, projectName) {
-      if (!confirm(`Mark "${projectName}" as Done and automatically notify & unlock the next team in queue?`)) return;
+      if (!confirm(`End viva for "${projectName}" and automatically let the next group enter Google Meet now?`)) return;
       try {
         const res = await callBackend({
           action: "completeTeam",
@@ -749,7 +912,7 @@
         });
         STATE.data = res;
         renderDashboard();
-        showToast("Marked Done & advanced queue");
+        showToast(res.activeProject ? `Done! ${res.activeProject} unlocked to enter Meet now.` : "Marked Done! All teams completed.");
       } catch (err) {
         alert(err.message);
       }
@@ -762,20 +925,32 @@
       const mentors = Object.keys(d.mentorConfigs);
 
       grid.innerHTML = mentors.map(mName => {
-        const qObj = d.queues[mName] || { order: [], activeProject: "" };
+        const qObj = d.queues[mName] || { order: [], activeProject: "", readyProject: "" };
         const itemsHtml = qObj.order.map((proj, idx) => {
           const isAct = qObj.activeProject === proj;
+          const isReady = !isAct && qObj.readyProject === proj;
           const allDone = d.records.filter(r => r.evaluator === mName && r.project === proj).every(r => r.vivaStatus === "Done");
           return `
-            <div class="queue-item ${isAct ? 'is-active' : ''}">
+            <div class="queue-item ${isAct ? 'is-active' : (isReady ? 'is-ready' : '')}">
               <div style="font-size:13px; overflow:hidden; text-overflow:ellipsis;">
                 <strong>#${idx + 1}</strong> ${esc(proj)}
-                ${allDone ? `<span class="badge badge-done">Done</span>` : (isAct ? `<span class="badge badge-active">In Meet</span>` : "")}
+                ${allDone
+                  ? `<span class="badge badge-done">Done</span>`
+                  : isAct
+                    ? `<span class="badge badge-active">In Meet</span>`
+                    : isReady
+                      ? `<span class="badge badge-ready">5-Min Ready</span>`
+                      : ""}
               </div>
               <div style="display:flex; gap:4px; flex-shrink:0;">
                 <button class="btn btn-outline btn-sm" onclick="adminQueueAction('adminMove', '${escJs(mName)}', '${escJs(proj)}', 'UP')">↑</button>
                 <button class="btn btn-outline btn-sm" onclick="adminQueueAction('adminMove', '${escJs(mName)}', '${escJs(proj)}', 'DOWN')">↓</button>
-                ${!allDone ? `<button class="btn btn-primary btn-sm" onclick="adminQueueAction('adminCall', '${escJs(mName)}', '${escJs(proj)}')">Call</button>` : ""}
+                ${!allDone && !isAct
+                  ? `<button class="btn btn-warning btn-sm" title="Send 5-minute readiness alert" onclick="triggerReadyAlert('${escJs(mName)}', '${escJs(proj)}')">5 Min</button>`
+                  : ""}
+                ${!allDone
+                  ? `<button class="btn btn-primary btn-sm" onclick="adminQueueAction('adminCall', '${escJs(mName)}', '${escJs(proj)}')">Call</button>`
+                  : ""}
               </div>
             </div>
           `;
@@ -825,7 +1000,10 @@
         <tr>
           <td><strong>${esc(r.rollNo)}</strong></td>
           <td>${esc(r.name)}</td>
-          <td style="max-width:240px;">${esc(r.project)}</td>
+          <td style="max-width:240px;">
+            ${esc(r.project)}
+            ${r.isReadySoon ? `<div><span class="badge badge-ready">5-Min Ready</span></div>` : ""}
+          </td>
           <td>
             <select id="a_eval_${r.rowNumber}" class="form-control" style="padding:5px 8px; font-size:12px;">
               ${mentors.map(m => `<option value="${esc(m)}" ${m === r.evaluator ? "selected" : ""}>${esc(m)}</option>`).join("")}
@@ -893,6 +1071,8 @@
     function openPasswordModal() {
       document.getElementById("curPwdInput").value = "";
       document.getElementById("newPwdInput").value = "";
+      resetPasswordFieldState("curPwdInput", "toggleCurPwd");
+      resetPasswordFieldState("newPwdInput", "toggleNewPwd");
       document.getElementById("passwordModal").style.display = "flex";
     }
     function closePasswordModal() {
